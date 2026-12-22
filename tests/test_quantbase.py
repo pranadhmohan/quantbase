@@ -232,17 +232,24 @@ def test_what_i_think_claims_still_true():
         pytest.skip("run `python -m quantbase build` first")
     p = json.loads(f.read_text())
     t, rows = p["thoughts"], {r["label"]: r for r in p["surprise_size"]["rows"]}
-    # 1. "about three in four reports beat the estimate" and "a small beat isn't impressive anymore"
+    # 1. "Most companies beat the estimate, about three in four reports": about three in four reports
+    # beat, and most companies beat in over half their reports. "A small beat isn't impressive anymore".
     assert 0.7 <= t["beat_share"] <= 0.8
+    companies = json.loads(Path("site/data/companies.json").read_text())
+    beat_rates = [sum(e[-1] == "beat" for e in c["e"]) / len(c["e"]) for c in companies if c["e"]]
+    assert sum(r > 0.5 for r in beat_rates) > len(beat_rates) / 2
     assert rows["Beat by up to 5%"]["mean"] < 0 < rows["Beat by over 20%"]["lo"]
-    # 2. "By percent, small and big misses hurt about the same": both fall, ranges overlap
+    # 2. The heading, "Why does every miss hurt the same?": by percent, small and big misses both
+    # fall and their ranges overlap
     big, small = t["miss_big"], t["miss_small"]
     assert big["hi"] < 0 and small["hi"] < 0
     assert big["lo"] <= small["hi"] and small["lo"] <= big["hi"]
-    # "By dollars, bigger misses hurt more ... care most that a company missed at all":
-    # even the smallest dollar misses fall, each bigger group falls further, and the ends don't overlap
+    # "Even a miss of a couple cents hurts, but in dollars, bigger misses hurt more": the smallest
+    # dollar misses (up to 2 cents) average below zero, with the whole range below zero; each bigger
+    # group falls further, and the two ends' ranges don't overlap
     c2, c10, cbig = t["miss_by_usd"]
-    assert c2["hi"] < 0
+    assert c2["label"] == "Up to 2 cents"
+    assert c2["mean"] < 0 and c2["hi"] < 0
     assert c2["mean"] > c10["mean"] > cbig["mean"] and cbig["hi"] < c2["lo"]
     # 3. "some beats still fall": a large share, not a rare case
     assert p["good_news_falls"]["beat_fell"] > 0.25
