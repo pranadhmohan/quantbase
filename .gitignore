@@ -1,0 +1,16 @@
+# Raw and built data stay on this computer: Yahoo-derived files, quantbase.db, departed.db,
+# backups and the SEC cache all live under data/. Only site/data/ (computed results) is published.
+/data/
+*.db
+*.parquet
+*.whl
+*.before-*
+
+# Local tools and working files
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/
+design-review/
+.DS_Store
+.env
