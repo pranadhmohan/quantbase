@@ -239,8 +239,9 @@ def test_what_i_think_claims_still_true():
     beat_rates = [sum(e[-1] == "beat" for e in c["e"]) / len(c["e"]) for c in companies if c["e"]]
     assert sum(r > 0.5 for r in beat_rates) > len(beat_rates) / 2
     assert rows["Beat by up to 5%"]["mean"] < 0 < rows["Beat by over 20%"]["lo"]
-    # 2. The heading, "Why does every miss hurt the same?": by percent, small and big misses both
-    # fall and their ranges overlap
+    # 2. "Does the size of a miss matter?" The heading only asks. The figures beside it say "Measured in
+    # dollars instead of percent, bigger misses did hurt more", so by percent small and big misses must
+    # both fall with overlapping ranges, and "Even a small miss can raise concerns" needs small misses to fall
     big, small = t["miss_big"], t["miss_small"]
     assert big["hi"] < 0 and small["hi"] < 0
     assert big["lo"] <= small["hi"] and small["lo"] <= big["hi"]
